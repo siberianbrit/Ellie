@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef0ff">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon.svg">
+<title>Ellie — Pet Care</title>
+<style>
+:root{--bg:#f2f3ff;--card:rgba(255,255,255,.66);--line:rgba(90,90,120,.12);--text:#171821;--muted:#7b7d8b;--accent:#747cff;--green:#34b978;--red:#ed7777;--shadow:0 10px 30px rgba(83,84,120,.08)}
+*{box-sizing:border-box} body{margin:0;background:linear-gradient(135deg,#f5f5ff 0%,#eef3ff 45%,#f8f5ff 100%);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Arial,sans-serif;color:var(--text);min-height:100vh}
+button,input,textarea{font:inherit} button{border:0}
+.app{max-width:520px;margin:auto;min-height:100vh;padding:18px 16px 100px}
+.glass{background:var(--card);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.8);box-shadow:var(--shadow)}
+.header{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 18px}.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:23px}.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.9)}
+.actions{display:flex;gap:8px}.round{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:var(--shadow);font-size:22px}
+h1{font-size:27px;margin:8px 0 4px}.sub{color:var(--muted);font-size:13px}.section{margin:20px 2px 10px;font-size:14px;font-weight:700}
+.card{border-radius:20px;padding:14px;margin:9px 0}.row{display:flex;align-items:center;gap:12px}.grow{flex:1}.title{font-weight:650}.meta{font-size:12px;color:var(--muted);margin-top:3px}
+.icon{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font-size:19px;background:rgba(255,255,255,.65)}.pill{background:#ffe9d5}.med2{background:#ffe4ea}.vac{background:#e3ecff}.vet{background:#e2f7f0}.heat{background:#eee3ff}.weight{background:#e4f7e9}
+.status{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.65);font-size:12px;white-space:nowrap}.done{color:#198c59}.next{color:#6d72b8}
+.nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(488px,calc(100% - 24px));display:flex;justify-content:space-around;padding:10px;border-radius:24px;z-index:10}.nav button{background:none;color:var(--muted);font-size:11px}.nav button.active{color:var(--text);font-weight:700}.nav span{display:block;font-size:20px;margin-bottom:2px}
+.view{display:none}.view.active{display:block}
+.chart{width:100%;height:140px}.chart svg{width:100%;height:100%}.weightBig{font-size:32px;font-weight:750}.split{display:flex;gap:8px}.split>*{flex:1}
+.listline{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.listline:last-child{border-bottom:0}
+.calendar{padding:14px;border-radius:20px}.calhead{display:flex;justify-content:space-between;align-items:center;font-weight:700}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px;text-align:center}.day{padding:8px 0;border-radius:12px;font-size:12px}.day.today{background:#20212a;color:white}.day.event:after{content:"";display:block;width:4px;height:4px;border-radius:50%;background:#7b82ff;margin:4px auto 0}
+.primary{width:100%;padding:14px;border-radius:16px;background:#1f2028;color:white;font-weight:650}.secondary{width:100%;padding:13px;border-radius:16px;background:rgba(255,255,255,.7)}
+.modal{position:fixed;inset:0;background:rgba(20,20,30,.2);backdrop-filter:blur(12px);display:none;align-items:flex-end;z-index:20}.modal.open{display:flex}.sheet{width:min(520px,100%);margin:auto;background:rgba(250,250,255,.94);border-radius:28px 28px 0 0;padding:20px 18px 28px;max-height:90vh;overflow:auto}
+label{font-size:12px;color:var(--muted);display:block;margin:12px 0 6px}input,textarea,select{width:100%;border:1px solid var(--line);background:rgba(255,255,255,.72);border-radius:14px;padding:12px;outline:none}textarea{min-height:80px;resize:vertical}
+.typegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.typebtn{padding:14px;border-radius:15px;background:rgba(255,255,255,.7);text-align:left}.typebtn.selected{outline:2px solid #8a8fff}
+.close{float:right;background:rgba(255,255,255,.7);width:34px;height:34px;border-radius:50%}
+.empty{color:var(--muted);text-align:center;padding:28px}
+.smallBtn{padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.7);font-size:12px}
+@media(min-width:700px){body{padding:20px}.app{border-radius:32px;background:rgba(255,255,255,.2)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="events" class="view active"></div>
+  <div id="calendar" class="view"></div>
+  <div id="profile" class="view"></div>
+</div>
+
+<div class="nav glass">
+  <button class="active" data-view="events"><span>▣</span>События</button>
+  <button data-view="calendar"><span>▦</span>Календарь</button>
+  <button data-view="profile"><span>♣</span>Ellie</button>
+</div>
+
+<div id="modal" class="modal"><div class="sheet">
+  <button class="close" onclick="closeModal()">×</button>
+  <h2 id="modalTitle">Новое событие</h2>
+  <div class="typegrid">
+    <button class="typebtn selected" data-type="med">💊 Таблетка</button>
+    <button class="typebtn" data-type="vac">💉 Вакцина</button>
+    <button class="typebtn" data-type="vet">🩺 Визит к ветеринару</button>
+    <button class="typebtn" data-type="heat">🩸 Течка</button>
+    <button class="typebtn" data-type="weight">⚖️ Вес</button>
+  </div>
+  <div id="form"></div>
+</div></div>
+
+<script>
+const initial = {
+  dog:{name:"Ellie",breed:"Цвергшнауцер",weight:6.7},
+  meds:[
+    {name:"Simparica",cycle:30,dates:["2025-12-20","2026-01-20","2026-03-21","2026-04-20","2026-06-20","2026-07-20"],type:"med",icon:"💊"},
+    {name:"NexGard M",cycle:30,dates:["2025-11-20","2026-02-20","2026-05-20","2026-08-19"],type:"med",icon:"💊"},
+    {name:"Drontal",cycle:null,dates:["2026-01-05"],type:"med",icon:"💊"}
+  ],
+  vaccines:[{name:"Вакцинация",dates:["2025-12-20"],type:"vac",icon:"💉"}],
+  vets:[{name:"Визит к ветеринару",dates:["2026-03-16"],type:"vet",icon:"🩺"}],
+  heats:[{name:"Течка",start:"2025-09-05",end:"2026-03-16",type:"heat",icon:"🩸"}],
+  weights:[{date:"2025-11-20",value:6.7},{date:"2025-10-20",value:6.6},{date:"2025-09-20",value:6.7},{date:"2025-08-20",value:6.8},{date:"2025-07-20",value:6.9},{date:"2025-06-20",value:6.8}]
+};
+let data=JSON.parse(localStorage.getItem("ellieData")||"null")||initial;
+const todayISO=new Date().toISOString().slice(0,10);
+const fmt=d=>new Date(d+"T12:00:00").toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric"});
+const nextDate=(date,cycle)=>{if(!cycle)return null;let d=new Date(date+"T12:00:00");d.setDate(d.getDate()+cycle);return d.toISOString().slice(0,10)};
+function save(){localStorage.setItem("ellieData",JSON.stringify(data))}
+function icon(t){return ({med:"💊",vac:"💉",vet:"🩺",heat:"🩸",weight:"⚖️"})[t]||"•"}
+function allEvents(){
+ let a=[];
+ data.meds.forEach(m=>m.dates.forEach(d=>a.push({date:d,title:m.name,type:"med",med:m})));
+ data.vaccines.forEach(m=>m.dates.forEach(d=>a.push({date:d,title:m.name,type:"vac"})));
+ data.vets.forEach(m=>m.dates.forEach(d=>a.push({date:d,title:m.name,type:"vet"})));
+ data.weights.forEach(w=>a.push({date:w.date,title:"Вес",type:"weight",value:w.value}));
+ data.heats.forEach(h=>a.push({date:h.start,title:"Течка",type:"heat",range:`${fmt(h.start)} – ${fmt(h.end)}`}));
+ return a.sort((a,b)=>a.date.localeCompare(b.date));
+}
+function header(title="Ellie"){return `<div class="header"><div class="brand"><img class="avatar" src="assets/ellie.jpg">${title}⌄</div><div class="actions"><button class="round">＋</button></div></div>`}
+function medCard(m){
+ const last=m.dates[m.dates.length-1], next=nextDate(last,m.cycle);
+ const isDue=next===todayISO;
+ return `<div class="card glass row"><div class="icon pill">${m.icon}</div><div class="grow"><div class="title">${m.name}</div><div class="meta">Таблетка${m.cycle?` · каждые ${m.cycle} дней`:""}</div></div><button class="status ${isDue?'done':''}" onclick="markGiven('${m.name}')">${isDue?'Дано ✓':`Следующая ${next?fmt(next):'—'}`}</button></div>`
+}
+function renderEvents(){
+ const upcoming=[];
+ data.meds.forEach(m=>{let n=nextDate(m.dates[m.dates.length-1],m.cycle); if(n)upcoming.push({date:n,title:m.name,type:"med",med:m})});
+ data.vaccines.forEach(v=>{const d=v.dates[v.dates.length-1];upcoming.push({date:d,title:v.name,type:"vac"})});
+ data.vets.forEach(v=>{const d=v.dates[v.dates.length-1];upcoming.push({date:d,title:v.name,type:"vet"})});
+ upcoming.sort((a,b)=>a.date.localeCompare(b.date));
+ const recent=allEvents().filter(e=>e.date<=todayISO).slice(-3).reverse();
+ document.getElementById("events").innerHTML=`
+ ${header()}
+ <div class="sub">Сегодня · ${fmt(todayISO)}</div>
+ <div class="section">Сегодня</div>
+ ${data.meds.slice(0,2).map(m=>medCard(m)).join("")}
+ <div class="section">Ближайшие</div>
+ ${upcoming.slice(0,4).map(e=>`<div class="card glass row"><div class="icon ${e.type}">${icon(e.type)}</div><div class="grow"><div class="title">${e.title}</div><div class="meta">${e.type==="med"?"Таблетка":e.type==="vac"?"Вакцина":e.type==="vet"?"Плановый осмотр":"Событие"} · ${fmt(e.date)}</div></div><span class="status next">${Math.max(0,Math.ceil((new Date(e.date)-new Date(todayISO))/86400000))} дн.</span></div>`).join("")}
+ <div class="section">Вес</div>
+ <div class="card glass"><div class="row"><div><div class="meta">Текущий вес</div><div class="weightBig">${data.dog.weight} кг</div></div><div class="grow"></div></div>${miniChart()}</div>
+ <button class="primary" onclick="openModal()">＋ Добавить событие</button>`;
+}
+function miniChart(){let ws=data.weights.slice().reverse(), vals=ws.map(x=>x.value);let min=Math.min(...vals)-.2,max=Math.max(...vals)+.2;let pts=vals.map((v,i)=>`${i*100/(vals.length-1)},${120-(v-min)/(max-min)*95}`).join(" ");return `<div class="chart"><svg viewBox="0 0 100 130" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#55b878" stroke-width="1.8"/><polyline points="${pts}" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="4"/></svg></div>`}
+function renderCalendar(){
+ let d=new Date();let y=d.getFullYear(),m=d.getMonth(),first=new Date(y,m,1),start=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+ let evDates=new Set(allEvents().map(e=>e.date));
+ let cells="";for(let i=0;i<start;i++)cells+=`<div></div>`;for(let n=1;n<=days;n++){let iso=`${y}-${String(m+1).padStart(2,"0")}-${String(n).padStart(2,"0")}`;cells+=`<div class="day ${iso===todayISO?'today':''} ${evDates.has(iso)?'event':''}" onclick="dayEvents('${iso}')">${n}</div>`}
+ let todays=allEvents().filter(e=>e.date===todayISO);
+ document.getElementById("calendar").innerHTML=`<div class="header"><h1>Календарь</h1><button class="round" onclick="openModal()">＋</button></div><div class="card glass calendar"><div class="calhead"><span>‹</span><span>${d.toLocaleDateString("ru-RU",{month:"long",year:"numeric"})}</span><span>›</span></div><div class="days"><small>Пн</small><small>Вт</small><small>Ср</small><small>Чт</small><small>Пт</small><small>Сб</small><small>Вс</small>${cells}</div></div><div class="section">События на ${fmt(todayISO)}</div>${todays.length?todays.map(e=>`<div class="card glass row"><div class="icon ${e.type}">${icon(e.type)}</div><div class="grow"><div class="title">${e.title}</div><div class="meta">${e.type==="med"?"Таблетка":e.type==="vac"?"Вакцина":e.type==="vet"?"Ветеринар":"Событие"}</div></div><span class="status done">Дано ✓</span></div>`).join(""):`<div class="card glass empty">Нет событий на сегодня</div>`}<button class="secondary" onclick="openModal()">＋ Добавить событие</button>`;
+}
+function renderProfile(){
+ document.getElementById("profile").innerHTML=`<div class="header"><div class="brand"><img class="avatar" src="assets/ellie.jpg">Ellie</div><button class="round" onclick="openModal()">＋</button></div>
+ <div class="card glass"><div class="meta">Вес</div><div class="weightBig">${data.dog.weight} кг</div><div class="meta">${fmt(data.weights[0]?.date||todayISO)}</div>${miniChart()}</div>
+ ${["med","vac","vet","heat"].map(t=>{let label={med:"Таблетки",vac:"Вакцины",vet:"Визиты к ветеринару",heat:"Течка"}[t];return `<div class="card glass row" onclick="${t==="med"?"showMedList()":""}"><div class="icon ${t}">${icon(t)}</div><div class="grow"><div class="title">${label}</div><div class="meta">${t==="med"?data.meds.length+" активных":t==="vac"?data.vaccines.length+" активная":t==="vet"?"Последний: "+fmt(data.vets[0].dates.at(-1)):data.heats.length+" записи"}</div></div><span>›</span></div>`}).join("")}
+ <div class="section">История</div><div class="card glass row" onclick="showAllHistory()"><div class="grow"><div class="title">Все события</div><div class="meta">${allEvents().length} записей</div></div><span>›</span></div>`;
+}
+function showMedList(){alert(data.meds.map(m=>`${m.name}: ${m.dates.length} записей`).join("\\n"))}
+function showAllHistory(){alert(allEvents().reverse().map(e=>`${fmt(e.date)} — ${e.title}`).join("\\n"))}
+function dayEvents(iso){let es=allEvents().filter(e=>e.date===iso);alert(es.length?es.map(e=>`${e.title}${e.value?": "+e.value+" кг":""}`).join("\\n"):"Нет событий")}
+function markGiven(name){let m=data.meds.find(x=>x.name===name);if(!m)return; if(m.dates.at(-1)!==todayISO)m.dates.push(todayISO); save();renderAll()}
+function openModal(){document.getElementById("modal").classList.add("open");selectType("med");}
+function closeModal(){document.getElementById("modal").classList.remove("open")}
+function selectType(type){document.querySelectorAll(".typebtn").forEach(b=>b.classList.toggle("selected",b.dataset.type===type));renderForm(type)}
+document.querySelectorAll(".typebtn").forEach(b=>b.onclick=()=>selectType(b.dataset.type));
+function renderForm(type){
+ let html="";
+ if(type==="med") html=`<label>Препарат</label><select id="fName">${data.meds.map(m=>`<option>${m.name}</option>`).join("")}<option value="__new">+ Новый препарат</option></select><label>Дата</label><input id="fDate" type="date" value="${todayISO}"><label>Цикл, дней (необязательно)</label><input id="fCycle" type="number" placeholder="30"><label>Комментарий</label><textarea id="fNote" placeholder="Например, дали после еды"></textarea>`;
+ if(type==="vac") html=`<label>Название</label><input id="fName" placeholder="Например, вакцина DHPPi"><label>Дата</label><input id="fDate" type="date" value="${todayISO}"><label>Комментарий</label><textarea id="fNote"></textarea>`;
+ if(type==="vet") html=`<label>Визит</label><input id="fName" placeholder="Например, плановый осмотр"><label>Дата</label><input id="fDate" type="date" value="${todayISO}"><label>Комментарий</label><textarea id="fNote"></textarea>`;
+ if(type==="heat") html=`<label>Начало</label><input id="fDate" type="date" value="${todayISO}"><label>Конец</label><input id="fEnd" type="date" value="${todayISO}"><label>Комментарий</label><textarea id="fNote"></textarea>`;
+ if(type==="weight") html=`<label>Дата</label><input id="fDate" type="date" value="${todayISO}"><label>Вес, кг</label><input id="fValue" type="number" step="0.1" value="${data.dog.weight}">`;
+ html+=`<div style="height:12px"></div><button class="primary" onclick="saveForm('${type}')">Сохранить</button>`;
+ document.getElementById("form").innerHTML=html;
+}
+function saveForm(type){
+ const date=document.getElementById("fDate").value;
+ if(type==="med"){let name=document.getElementById("fName").value, m=data.meds.find(x=>x.name===name);if(!m){name=prompt("Название препарата");if(!name)return;m={name,cycle:null,dates:[],type:"med",icon:"💊"};data.meds.push(m)}m.dates.push(date);let c=Number(document.getElementById("fCycle").value);if(c)m.cycle=c}
+ if(type==="vac"){let name=document.getElementById("fName").value;data.vaccines.push({name:name||"Вакцинация",dates:[date],type:"vac",icon:"💉"})}
+ if(type==="vet"){let name=document.getElementById("fName").value;data.vets.push({name:name||"Визит к ветеринару",dates:[date],type:"vet",icon:"🩺"})}
+ if(type==="heat"){data.heats.push({name:"Течка",start:date,end:document.getElementById("fEnd").value,type:"heat",icon:"🩸"})}
+ if(type==="weight"){let v=Number(document.getElementById("fValue").value);data.weights.unshift({date,value:v});data.dog.weight=v}
+ save();closeModal();renderAll()
+}
+function renderAll(){renderEvents();renderCalendar();renderProfile()}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));document.getElementById(b.dataset.view).classList.add("active")});
+renderAll();
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body></html>
